@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bouncing Pokémon</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f0f8ff;
+    }
+    .pokemon {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const total = 30; // Number of Pokémon to display
+    const maxPokemon = 1025; // As of Gen IX
+    const pokemons = [];
+
+    async function getRandomPokemonSprite(id) {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+      const data = await res.json();
+      return data.sprites.front_default;
+    }
+
+    async function spawnPokemon(id) {
+      const sprite = await getRandomPokemonSprite(id);
+      const img = document.createElement('img');
+      img.src = sprite;
+      img.className = 'pokemon';
+      document.body.appendChild(img);
+
+      // Random initial position and velocity
+      let x = Math.random() * (window.innerWidth - 96);
+      let y = Math.random() * (window.innerHeight - 96);
+      let dx = (Math.random() * 2 + 1) * (Math.random() < 0.5 ? 1 : -1);
+      let dy = (Math.random() * 2 + 1) * (Math.random() < 0.5 ? 1 : -1);
+
+      function animate() {
+        x += dx;
+        y += dy;
+
+        if (x <= 0 || x >= window.innerWidth - 96) dx *= -1;
+        if (y <= 0 || y >= window.innerHeight - 96) dy *= -1;
+
+        img.style.left = `${x}px`;
+        img.style.top = `${y}px`;
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    for (let i = 0; i < total; i++) {
+      const id = Math.floor(Math.random() * maxPokemon) + 1;
+      spawnPokemon(id);
+    }
+  </script>
+</body>
+</html>
